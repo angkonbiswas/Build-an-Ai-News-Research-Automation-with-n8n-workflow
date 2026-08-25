@@ -1,111 +1,197 @@
 # 📰 AI News Research Automation with n8n
 
-An AI-powered news research workflow that automatically collects news for a requested topic, analyzes each article with Claude, summarizes and categorizes the results, scores them for LinkedIn-worthiness, stores the research in Google Sheets, and returns the highest-scoring articles.
+> **AI-powered news intelligence pipeline for automated research, summarization, categorization, and LinkedIn content discovery.**
 
-> Built with **n8n + GNews API + Claude Haiku + Google Sheets**.
+[![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-orange?logo=n8n)](https://n8n.io/)
+[![Claude](https://img.shields.io/badge/Claude-Haiku-black)](https://www.anthropic.com/)
+[![GNews](https://img.shields.io/badge/GNews-News%20API-blue)](https://gnews.io/)
+[![Google Sheets](https://img.shields.io/badge/Google%20Sheets-Storage-34A853?logo=googlesheets)](https://www.google.com/sheets/about/)
 
-## 🎯 What problem does it solve?
+## 🔎 Overview
 
-AI professionals, content creators, researchers, marketers, and social-media teams often spend a significant amount of time manually:
+Keeping up with AI news manually is time-consuming. This project turns a simple topic request into a structured research pipeline that discovers relevant articles, uses Claude to analyze them, extracts consistent JSON, stores the results in Google Sheets, ranks articles by **LinkedIn Worthiness**, and returns the top three stories.
 
-- searching multiple news sources
-- opening and reading many articles
-- deciding which stories are actually useful
-- writing short summaries
-- categorizing stories
-- identifying which stories are worth turning into LinkedIn content
-- maintaining a research spreadsheet
+The workflow is built as an API-style n8n automation: a POST request supplies the topic and requested article count, and the workflow returns the highest-scoring research results. fileciteturn14file0L2-L19 fileciteturn14file0L303-L395
 
-This automation turns that repetitive research process into a single workflow.
+---
 
-## 🌍 Real-world use cases
+## 🎯 Business Problem
+
+AI professionals, marketers, researchers, and content teams often repeat the same manual process:
+
+- Search across multiple news sources
+- Open and review many articles
+- Identify the most relevant stories
+- Write short summaries
+- Categorize the news
+- Decide which stories are worth creating content about
+- Record research in a spreadsheet
+
+This creates **research overhead, inconsistent prioritization, and wasted time**.
+
+### The solution
+
+This automation acts as a lightweight **AI news research assistant** that converts raw news results into prioritized, structured intelligence.
+
+**Instead of:**
+
+`Search → Read → Summarize → Categorize → Decide → Record`
+
+**The workflow provides:**
+
+`Topic → Automated Research → AI Analysis → Structured Data → Ranking → Top 3 Results`
+
+---
+
+## 🌍 Real-World Applications
 
 ### 1. AI content research
-A content creator can submit a topic such as AI agents, generative AI, LLMs, or AI startups and receive a structured shortlist of relevant stories.
+Content creators can submit topics such as `AI agents`, `LLMs`, `generative AI`, or `AI startups` and receive an organized shortlist of relevant stories.
 
 ### 2. LinkedIn content discovery
-The workflow gives every analyzed article a **LinkedIn Worthiness Score from 1–10**, helping a creator prioritize stories that may be more useful for professional content.
+Every article receives a **1–10 LinkedIn Worthiness Score**, allowing creators to prioritize stories with stronger professional-content potential.
 
-### 3. Marketing and social-media teams
-Teams can use the research output as an early-stage content discovery pipeline before writing posts, newsletters, or campaign content.
+### 3. Marketing & social-media intelligence
+Marketing teams can use the output as an early-stage research layer for LinkedIn posts, newsletters, blogs, campaigns, and thought-leadership content.
 
-### 4. Competitive and industry research
-A company can repeatedly query a topic and build a searchable archive of summaries, categories, publication dates, sources, scores, and article URLs.
+### 4. Competitive & industry research
+Companies can repeatedly research a topic and build a searchable archive containing sources, publication dates, summaries, categories, scores, and article URLs.
 
-### 5. Personal AI news dashboard
-The Google Sheet becomes a lightweight research database that can later power dashboards, reports, newsletters, or additional automations.
+### 5. Research database automation
+Google Sheets becomes a lightweight research database that can later feed dashboards, reporting systems, content workflows, or additional AI automations.
 
-## ⚙️ How the automation works
+---
+
+## 🏗️ Architecture
 
 ```text
-Webhook
-   ↓
-Fetch News from GNews
-   ↓
-Split Articles
-   ↓
-Claude AI Analysis
-   ↓
-Parse Structured JSON
-   ↓
-Store in Google Sheets
-   ↓
-Sort by LinkedIn Score
-   ↓
-Keep Top 3
-   ↓
-Return Results
+                    ┌─────────────────────┐
+                    │   Client / System   │
+                    │  POST topic + count │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │       Webhook       │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │     GNews API       │
+                    │   News Discovery    │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │     Split Out       │
+                    │  Process Articles   │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │    Claude Haiku     │
+                    │ AI Analysis Engine  │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │ JavaScript Parser   │
+                    │ Structured JSON     │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │    Google Sheets    │
+                    │ Research Repository │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │       Sort          │
+                    │ Score: High → Low   │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │       Limit         │
+                    │      Top 3          │
+                    └──────────┬──────────┘
+                               ▼
+                    ┌─────────────────────┐
+                    │ Respond to Webhook  │
+                    └─────────────────────┘
 ```
 
-## 🔍 Workflow breakdown
+The source workflow defines this exact node sequence and connections. fileciteturn14file0L303-L395
 
-| Step | Node | Purpose |
+---
+
+## ⚙️ Workflow Components
+
+| # | Component | Responsibility |
 |---|---|---|
-| 1 | Webhook | Receives the research topic and requested article count |
-| 2 | HTTP Request | Fetches matching news from GNews API |
-| 3 | Split Out | Processes each article separately |
-| 4 | Message a model | Uses Claude Haiku to analyze each article |
-| 5 | Code in JavaScript | Converts the model response into structured JSON |
-| 6 | Append row in sheet | Stores the research in Google Sheets |
-| 7 | Sort | Sorts articles by LinkedIn Worthiness Score in descending order |
-| 8 | Limit | Selects the top 3 results |
-| 9 | Respond to Webhook | Returns the final research results |
+| 01 | **Webhook** | Receives topic and requested article count |
+| 02 | **GNews API** | Searches for relevant news articles |
+| 03 | **Split Out** | Processes each article independently |
+| 04 | **Claude Haiku** | Summarizes, categorizes, and scores each article |
+| 05 | **JavaScript** | Parses AI output into predictable JSON |
+| 06 | **Google Sheets** | Persists structured research data |
+| 07 | **Sort** | Ranks articles by LinkedIn Score |
+| 08 | **Limit** | Selects the top three articles |
+| 09 | **Respond to Webhook** | Returns the final prioritized results |
 
-The source workflow defines five categories: **AI Product, AI Research, Funding, Open Source, and Business**. fileciteturn14file0L84-L95
+---
 
-## 🤖 AI analysis
+## 🤖 AI Intelligence Layer
 
-Claude is instructed to produce:
+Claude receives the article title, source, publication date, URL, description, and content. It is instructed to produce a concise summary, select exactly one category, and assign a LinkedIn Worthiness Score from 1–10. fileciteturn14file0L84-L95
 
-- article title
-- source
-- published date
-- 2–3 sentence summary
-- one category
-- LinkedIn Worthiness Score (1–10)
-- article URL
+### Output schema
 
-The model used in the source workflow is **claude-haiku-4-5-20251001**, selected for fast and cost-effective summarization. fileciteturn14file0L73-L99 fileciteturn14file0L415-L423
-
-## 📊 Output structure
-
-The workflow stores these fields in Google Sheets:
-
-```text
-Title
-Source
-Published Date
-Category
-Summary
-LinkedIn Score
-Article URL
+```json
+{
+  "title": "Article title",
+  "source": "News source",
+  "published_date": "2026-08-25T00:00:00Z",
+  "summary": "2-3 sentence summary",
+  "category": "AI Research",
+  "linkedin_score": 8,
+  "article_url": "https://example.com/article"
+}
 ```
 
-These mappings are defined directly in the workflow JSON. fileciteturn14file0L134-L145
+### Supported categories
 
-## 🚀 Example request
+- **AI Product**
+- **AI Research**
+- **Funding**
+- **Open Source**
+- **Business**
 
-The webhook expects a POST request containing a topic and article count. The workflow reads them as:
+These categories and the scoring requirement are defined by the supplied workflow. fileciteturn14file0L89-L95
+
+---
+
+## 📊 Research Output
+
+The automation stores the following fields in Google Sheets:
+
+| Field | Purpose |
+|---|---|
+| **Title** | Article headline |
+| **Source** | Publisher/source |
+| **Published Date** | Publication timestamp |
+| **Category** | AI Product / Research / Funding / Open Source / Business |
+| **Summary** | AI-generated 2–3 sentence summary |
+| **LinkedIn Score** | Content-priority score from 1–10 |
+| **Article URL** | Original article reference |
+
+The field mappings are defined directly in the workflow. fileciteturn14file0L134-L145
+
+---
+
+## 🚀 API Usage
+
+### Request
+
+**Method:** `POST`
+
+**Webhook path:** `/ai-news`
+
+Example payload:
 
 ```json
 {
@@ -114,26 +200,48 @@ The webhook expects a POST request containing a topic and article count. The wor
 }
 ```
 
-The source workflow uses `body.topic` for the GNews query and `body.articles` to control the requested article count. fileciteturn14file0L23-L45
+The workflow reads `body.topic` for the news query and `body.articles` for the requested article count. fileciteturn14file0L23-L45
 
-## 📦 Repository contents
+### Processing
+
+1. Search GNews for the requested topic.
+2. Split the returned article collection.
+3. Analyze each article with Claude.
+4. Parse the AI response into structured JSON.
+5. Append the result to Google Sheets.
+6. Sort by LinkedIn Score descending.
+7. Keep the top 3.
+8. Return the prioritized results through the webhook.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Role |
+|---|---|
+| **n8n** | Workflow orchestration |
+| **GNews API** | News discovery |
+| **Claude Haiku** | Article intelligence and summarization |
+| **JavaScript** | JSON parsing and transformation |
+| **Google Sheets** | Research storage |
+| **Webhook / HTTP** | API-style input/output |
+
+The source workflow uses `claude-haiku-4-5-20251001`. fileciteturn14file0L73-L77
+
+---
+
+## 📁 Repository Structure
 
 ```text
-.
-├── n8n-workflow.json   # Importable n8n workflow
-├── README.md           # Project documentation
-├── .gitignore          # Prevents local secrets/config from being committed
-└── LICENSE             # Project license
+Build-an-Ai-News-Research-Automation-with-n8n-workflow/
+│
+├── n8n-workflow.json       # Importable n8n workflow
+├── README.md               # Documentation
+├── .gitignore              # Local secret/config protection
+└── LICENSE                 # Project license
 ```
 
-## 🛠️ Tech stack
-
-- **n8n** — workflow automation
-- **GNews API** — news discovery
-- **Claude Haiku** — AI article analysis and summarization
-- **JavaScript** — structured output parsing
-- **Google Sheets** — research storage
-- **Webhook / HTTP** — workflow input and output
+---
 
 ## 🔧 Setup
 
@@ -143,81 +251,101 @@ Download `n8n-workflow.json` and import it into your n8n instance.
 
 ### 2. Configure GNews
 
-Create a GNews account and add your API key to the **HTTP Request** node. The source instructions use the GNews search endpoint and an `apikey` query parameter. fileciteturn14file0L24-L45 fileciteturn14file0L408-L414
+Create a GNews account and connect your API key to the HTTP Request node. The supplied project documentation uses the GNews search endpoint and `apikey` query parameter. fileciteturn14file0L408-L414
 
-In the repository workflow, the key is intentionally replaced with:
+Replace:
 
 ```text
 YOUR_GNEWS_API_KEY
 ```
 
-This keeps the public repository from exposing a live API secret.
+with your own credential.
 
 ### 3. Configure Claude
 
-Connect your Anthropic/Claude credential in the **Message a model** node. The source document specifies Claude Haiku `claude-haiku-4-5-20251001`. fileciteturn14file0L73-L77
+Connect your Anthropic credential to the Claude node. The source project specifies Claude Haiku `claude-haiku-4-5-20251001`. fileciteturn14file0L415-L423
 
 ### 4. Configure Google Sheets
 
-Create or select a spreadsheet and connect your Google Sheets credential. Replace the placeholder sheet ID in the workflow with your own spreadsheet.
+Create your own spreadsheet, connect your Google Sheets credential, and replace the placeholder sheet ID.
 
-The workflow appends the AI-generated research to the sheet before sorting and selecting the top three results. fileciteturn14file0L113-L145 fileciteturn14file0L254-L287
+---
 
-## 🔐 Security note
+## 🔐 Security
 
-The PDF supplied with the project contained an API key and account-specific configuration. Those values are **not committed here**. The public workflow uses placeholders so users can configure their own credentials safely.
+The public workflow intentionally contains placeholders instead of live credentials.
 
-Never commit:
+**Never commit:**
 
 - API keys
 - OAuth tokens
 - private credentials
-- personal account IDs
-- private spreadsheet access details
+- private spreadsheet IDs/access details
+- production secrets
 
-## 💡 Why this project is valuable
-
-This project demonstrates more than a simple API integration. It shows an end-to-end **AI automation pipeline**:
-
-**Input → Data Collection → AI Reasoning → Structured Data → Storage → Ranking → Decision Support → API Response**
-
-That makes it a strong portfolio project for demonstrating skills in:
-
-- AI automation
-- n8n workflow engineering
-- LLM integration
-- prompt engineering
-- API integration
-- structured JSON handling
-- data pipelines
-- content intelligence
-- business process automation
-
-## 🔮 Future improvements
-
-Potential production upgrades include:
-
-- scheduled daily news monitoring
-- duplicate article detection
-- source-quality scoring
-- sentiment analysis
-- automatic LinkedIn post generation
-- email/Slack/Telegram alerts
-- dashboard visualization
-- database storage instead of a spreadsheet
-- retry and error-monitoring workflows
-- multi-language research
-- human approval before publishing content
-
-## 📄 Workflow source
-
-The workflow JSON and behavior documented in this repository are based on the supplied project PDF. The PDF contains the complete n8n node structure, connections, AI prompt, Google Sheets mappings, sorting/limit logic, and API setup guidance. fileciteturn14file0L2-L19 fileciteturn14file0L303-L395
+The supplied PDF contained account-specific values; those have been sanitized for public portfolio use. fileciteturn14file0L113-L132
 
 ---
 
-### 👨‍💻 Author
+## 💼 Portfolio Value
+
+This project demonstrates an end-to-end **AI automation and data-intelligence pipeline**, not simply an API connection.
+
+### Skills demonstrated
+
+- AI workflow engineering
+- n8n automation
+- LLM integration
+- Prompt engineering
+- API integration
+- Structured output handling
+- JavaScript data transformation
+- Data persistence
+- Ranking and prioritization logic
+- Webhook/API design
+- Content intelligence
+- Business process automation
+
+### Business value
+
+The core value is reducing repetitive research work and converting unstructured news into **actionable, prioritized information** that can support content and research decisions.
+
+---
+
+## 🔮 Production Roadmap
+
+Potential next-stage improvements:
+
+- [ ] Scheduled daily/weekly news monitoring
+- [ ] Duplicate article detection
+- [ ] Source-quality scoring
+- [ ] Sentiment analysis
+- [ ] Automatic LinkedIn post generation
+- [ ] Slack / Telegram / email alerts
+- [ ] Dashboard visualization
+- [ ] Database storage
+- [ ] Retry and error-monitoring branches
+- [ ] Multi-language research
+- [ ] Human approval before publishing
+
+---
+
+## 📚 Source & Documentation
+
+This repository is based on the supplied project PDF, which contains the workflow JSON, node configuration, AI prompt, Google Sheets mapping, sorting/limit logic, webhook flow, and API setup instructions. fileciteturn14file0L2-L19 fileciteturn14file0L303-L395
+
+---
+
+## 👨‍💻 Author
 
 **Angkon Biswas**  
-AI Automation & AI Agent Specialist
+*AI Automation & AI Agent Specialist*
 
-If you find this project useful, consider giving the repository a ⭐.
+🔗 **GitHub:** [@angkonbiswas](https://github.com/angkonbiswas)  
+🔗 **Project Repository:** [AI News Research Automation with n8n](https://github.com/angkonbiswas/Build-an-Ai-News-Research-Automation-with-n8n-workflow)
+
+---
+
+⭐ If this project helped you, consider starring the repository.
+
+> **From raw news → AI research → structured intelligence → prioritized content opportunities.** 🚀
