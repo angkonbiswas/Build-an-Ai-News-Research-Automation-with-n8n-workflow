@@ -1,0 +1,149 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-news",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-640, -96],
+      "id": "6d3acb05-6f9b-4837-bb6e-825ad7ff25a1",
+      "name": "Webhook",
+      "webhookId": "b05307d7-bdce-4ee3-97e1-b7d6d069688a"
+    },
+    {
+      "parameters": {
+        "url": "https://gnews.io/api/v4/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "q", "value": "={{ $json.body.topic }}"},
+            {"name": "max", "value": "={{ $json.body.articles }}"},
+            {"name": "lann", "value": "en"},
+            {"name": "apikey", "value": "YOUR_GNEWS_API_KEY"}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [-416, -96],
+      "id": "c93c6001-f431-4715-9279-e9c058cc05f9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {"fieldToSplitOut": "articles", "options": {}},
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [-192, -96],
+      "id": "e0da8e39-a16e-4bc8-90d5-2eb6c296de9c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "modelId": {"__rl": true, "value": "claude-haiku-4-5-20251001", "mode": "list", "cachedResultName": "claude-haiku-4-5-20251001"},
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an AI News Research Assistant.\n\nAnalyze the following AI news article.\n\nArticle Title:\n{{$json.title}}\n\nSource:\n{{$json.source.name}}\n\nPublished Date:\n{{$json.publishedAt}}\n\nArticle URL:\n{{$json.url}}\n\nDescription:\n{{$json.description}}\n\nContent:\n{{$json.content}}\n\nYour task:\n\n1. Write a clear 2-3 sentence summary.\n2. Choose exactly ONE category from:\n - AI Product\n - AI Research\n - Funding\n - Open Source\n - Business\n3. Give a LinkedIn Worthiness Score from 1 to 10.\n\nReturn ONLY valid JSON.\n\n{\n \"title\": \"{{$json.title}}\",\n \"source\": \"{{$json.source.name}}\",\n \"published_date\": \"{{$json.publishedAt}}\",\n \"summary\": \"\",\n \"category\": \"\",\n \"linkedin_score\": 0,\n \"article_url\": \"{{$json.url}}\"\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [32, -96],
+      "id": "198cb6f4-3563-421a-b695-355ab6cd7a25",
+      "name": "Message a model",
+      "credentials": {},
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {"__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "AI News Research", "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"},
+        "sheetName": {"__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Sheet1", "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL#gid=0"},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.title }}",
+            "Source": "={{ $json.source }}",
+            "Published Date": "={{ $json.published_date }}",
+            "Category": "={{ $json.category }}",
+            "Summary": "={{ $json.summary }}",
+            "LinkedIn Score": "={{ $json.linkedin_score }}",
+            "Article URL": "={{ $json.article_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {"id": "Title", "displayName": "Title", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "Source", "displayName": "Source", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "Published Date", "displayName": "Published Date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "Summary", "displayName": "Summary", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "Category", "displayName": "Category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "LinkedIn Score", "displayName": "LinkedIn Score", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true},
+            {"id": "Article URL", "displayName": "Article URL", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [608, -96],
+      "id": "900538f7-8e97-4af6-85b2-a047b7367daf",
+      "name": "Append row in sheet",
+      "credentials": {"googleSheetsOAuth2Api": {"id": "YOUR_CREDENTIAL_ID", "name": "Google Sheets account"}}
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n\n let text = item.json.content[0].text;\n\n text = text.replace(/^```json\\s*/i, \"\").replace(/```$/i, \"\").replace(/\\\\n/g, \"\").trim();\n\n const data = JSON.parse(text);\n\n return { json: { title: data.title, source: data.source, published_date: data.published_date, summary: data.summary, category: data.category, linkedin_score: data.linkedin_score, article_url: data.article_url } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [384, -96],
+      "id": "39d7c197-7b3e-409e-82d9-cb6f7846a06d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {"sortFieldsUi": {"sortField": [{"fieldName": "LinkedIn Score", "order": "descending"}]}, "options": {}},
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [816, -96],
+      "id": "96a310e0-d42b-4323-9387-7cacf18d9732",
+      "name": "Sort"
+    },
+    {
+      "parameters": {"maxItems": 3},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [1024, -96],
+      "id": "15065526-e9d3-48c1-bb79-5e3b78993958",
+      "name": "Limit"
+    },
+    {
+      "parameters": {"respondWith": "allIncomingItems", "options": {}},
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [752, 160],
+      "id": "4c3b4821-ef26-4c28-8a5d-dc2d511a9125",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "HTTP Request", "type": "main", "index": 0}]]},
+    "HTTP Request": {"main": [[{"node": "Split Out", "type": "main", "index": 0}]]},
+    "Split Out": {"main": [[{"node": "Message a model", "type": "main", "index": 0}]]},
+    "Message a model": {"main": [[{"node": "Code in JavaScript", "type": "main", "index": 0}]]},
+    "Append row in sheet": {"main": [[{"node": "Sort", "type": "main", "index": 0}]]},
+    "Code in JavaScript": {"main": [[{"node": "Append row in sheet", "type": "main", "index": 0}]]},
+    "Sort": {"main": [[{"node": "Limit", "type": "main", "index": 0}]]},
+    "Limit": {"main": [[{"node": "Respond to Webhook", "type": "main", "index": 0}]]}
+  },
+  "pinData": {},
+  "meta": {}
+}
